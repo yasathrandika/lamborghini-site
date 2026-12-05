@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Automobili Concept — Beyond the Apex</title>
+  <meta name="description" content="A fan-made concept showcase exploring Lamborghini's Revuelto, Temerario and Huracán STO." />
+  <meta name="theme-color" content="#09090B" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#09090B',
+            gold: { DEFAULT: '#D4AF37', light: '#F1D77A', dark: '#9C7C1E' },
+            amber: { glow: '#FFB020' }
+          },
+          fontFamily: {
+            display: ['Oswald', 'Impact', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root { --gold: #D4AF37; --amber: #FFB020; }
+    html, body { background: #09090B; }
+    body { font-family: 'Inter', system-ui, sans-serif; color: #e4e4e7; -webkit-font-smoothing: antialiased; }
+    ::selection { background: #D4AF37; color: #09090B; }
+
+    .font-display { font-family: 'Oswald', Impact, sans-serif; letter-spacing: .02em; }
+
+    .gold-text {
+      background: linear-gradient(100deg, #9C7C1E 0%, #D4AF37 30%, #F1D77A 50%, #D4AF37 70%, #9C7C1E 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+      animation: sheen 6s linear infinite;
+    }
+    @keyframes sheen { to { background-position: -200% center; } }
+
+    .glass {
+      background: rgba(18, 18, 22, .55);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, .08);
+    }
+    .glass-gold { border-color: rgba(212, 175, 55, .28); }
+
+    .card {
+      position: relative; overflow: hidden; border-radius: 1.5rem;
+      background: linear-gradient(160deg, #141418 0%, #0c0c0f 100%);
+      border: 1px solid rgba(255,255,255,.07);
+      transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s, box-shadow .5s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(212,175,55,.45); box-shadow: 0 20px 60px -20px rgba(212,175,55,.25); }
+    .card .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
+    .card:hover .media { transform: scale(1.06); }
+    .card .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(9,9,11,.82) 0%, rgba(9,9,11,.18) 42%, rgba(9,9,11,0) 100%); }
+
+    /* Fallback art shown if an image is missing */
+    .art-v12 { background:
+      radial-gradient(circle at 70% 30%, rgba(255,176,32,.28), transparent 45%),
+      radial-gradient(circle at 20% 80%, rgba(212,175,55,.18), transparent 50%),
+      repeating-linear-gradient(115deg, #15151a 0 14px, #101014 14px 28px); }
+    .art-cockpit { background:
+      radial-gradient(circle at 30% 20%, rgba(212,175,55,.22), transparent 50%),
+      radial-gradient(circle at 80% 90%, rgba(255,176,32,.16), transparent 50%),
+      linear-gradient(160deg, #17171c, #0b0b0e); }
+
+    .tab-btn { transition: color .3s, background .3s, border-color .3s; }
+    .tab-btn[aria-selected="true"] {
+      color: #09090B; background: linear-gradient(135deg, #F1D77A, #D4AF37 55%, #FFB020);
+      border-color: transparent; box-shadow: 0 8px 30px -8px rgba(212,175,55,.6);
+    }
+    .tab-btn[aria-selected="false"] { color: #a1a1aa; }
+    .tab-btn[aria-selected="false"]:hover { color: #fff; border-color: rgba(212,175,55,.5); }
+
+    .swap { transition: opacity .28s ease, transform .28s ease; }
+    .swap.out { opacity: 0; transform: translateY(10px); }
+
+    .bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .bar > i { display: block; height: 100%; width: 0; border-radius: inherit;
+      background: linear-gradient(90deg, #9C7C1E, #D4AF37, #FFB020); transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+    /* Keep the card hover lift + gold glow working after the scroll reveal finishes */
+    .card.reveal { transition: opacity .9s ease, transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s, box-shadow .5s; }
+    .card.reveal.in:hover { transform: translateY(-4px); }
+
+    /* Keeps hero copy readable over a lighter photo (drop-shadow works with the gold gradient text) */
+    .hero-text { filter: drop-shadow(0 4px 24px rgba(0,0,0,.6)); }
+
+    /* Slow cinematic zoom + drift for the hero image */
+    .hero-kenburns {
+      object-fit: cover;
+      object-position: center;
+      transform-origin: center center;
+      backface-visibility: hidden;
+      animation: kenburns 40s ease-in-out infinite alternate;
+    }
+    /* Barely-there 4% push-in: full framing stays intact and the image stays sharp */
+    @keyframes kenburns {
+      0%   { transform: scale(1); }
+      100% { transform: scale(1.04); }
+    }
+
+    .scroll-dot { animation: dot 1.8s ease-in-out infinite; }
+    @keyframes dot { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(14px); opacity: 0; } 100% { opacity: 0; } }
+
+    .grid-lines {
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+      mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gold-text, .scroll-dot, .hero-kenburns { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .card, .card .media, .swap { transition: none; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink antialiased overflow-x-hidden">
+
+  <!-- ============ NAVBAR ============ -->
+  <header id="nav" class="fixed top-4 inset-x-0 z-50 px-4">
+    <nav class="glass glass-gold mx-auto max-w-6xl rounded-2xl px-5 py-3 flex items-center justify-between" aria-label="Primary">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="grid place-items-center w-8 h-8 rounded-lg bg-gradient-to-br from-gold-light to-gold text-ink">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+        </span>
+        <span class="font-display text-lg sm:text-xl tracking-[.18em] text-white">AUTOMOBILI <span class="text-gold">CONCEPT</span></span>
+      </a>
+
+      <ul class="hidden md:flex items-center gap-8 text-sm text-zinc-300">
+        <li><a class="hover:text-gold transition-colors" href="#models">Models</a></li>
+        <li><a class="hover:text-gold transition-colors" href="#showcase">Showcase</a></li>
+        <li><a class="hover:text-gold transition-colors" href="#performance">Performance</a></li>
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <a href="#models" class="hidden sm:inline-flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-xl bg-gradient-to-r from-gold-light via-gold to-amber-glow text-ink hover:brightness-110 transition">
+          Explore <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+        <button id="menuBtn" class="md:hidden p-2 rounded-lg text-zinc-200 hover:text-gold" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileMenu">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobileMenu" class="hidden md:hidden glass glass-gold mx-auto max-w-6xl mt-2 rounded-2xl p-5">
+      <ul class="space-y-4 text-zinc-200">
+        <li><a class="block hover:text-gold" href="#models">Models</a></li>
+        <li><a class="block hover:text-gold" href="#showcase">Showcase</a></li>
+        <li><a class="block hover:text-gold" href="#performance">Performance</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section id="top" class="relative min-h-screen w-full flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(212,175,55,.18),transparent_55%),radial-gradient(ellipse_at_80%_80%,rgba(255,176,32,.12),transparent_50%)]"></div>
+    <img src="hero-bg.jpg" alt="Lamborghini concept" fetchpriority="high" class="hero-kenburns absolute inset-0 w-full h-full object-cover object-center" onerror="this.style.display='none'" />
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/65 via-ink/25 to-ink pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-ink/50 via-transparent to-ink/30 pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-6 pt-28 pb-24 text-center">
+      <p class="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-[.35em] text-gold border border-gold/30 rounded-full px-4 py-1.5 glass mb-8">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-glow animate-pulse"></span> Concept Showcase · 2026
+      </p>
+      <h1 class="font-display font-bold uppercase leading-[.92] text-6xl sm:text-8xl lg:text-[9.5rem] text-white hero-text">
+        Beyond<br /><span class="gold-text">The Apex</span>
+      </h1>
+      <p class="mt-8 max-w-xl mx-auto text-zinc-200 text-base sm:text-lg font-light hero-text">
+        Three raging bulls. One obsession: redefining the edge of what a road car can be — V12, hybrid, and track-bred fury.
+      </p>
+      <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#models" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-ink bg-gradient-to-r from-gold-light via-gold to-amber-glow hover:brightness-110 hover:scale-[1.02] transition">
+          Discover the Line-up <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </a>
+        <a href="#performance" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-white glass hover:border-gold/60 transition">
+          <i data-lucide="gauge" class="w-5 h-5 text-gold"></i> View Performance
+        </a>
+      </div>
+    </div>
+
+    <a href="#models" class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-zinc-400 hover:text-gold transition" aria-label="Scroll down">
+      <span class="block w-6 h-10 rounded-full border border-zinc-500 relative">
+        <span class="scroll-dot absolute left-1/2 -translate-x-1/2 top-2 w-1 h-2 rounded-full bg-gold"></span>
+      </span>
+    </a>
+  </section>
+
+  <!-- ============ MODEL TABS ============ -->
+  <section id="models" class="relative py-24 sm:py-32 px-6">
+    <div class="absolute inset-0 grid-lines pointer-events-none"></div>
+    <div class="relative max-w-6xl mx-auto">
+      <div class="reveal text-center mb-12">
+        <p class="text-gold text-xs uppercase tracking-[.4em] mb-3">The Line-up</p>
+        <h2 class="font-display text-4xl sm:text-6xl uppercase text-white">Choose Your <span class="gold-text">Weapon</span></h2>
+      </div>
+
+      <div class="reveal flex justify-center">
+        <div role="tablist" aria-label="Models" class="glass rounded-2xl p-1.5 flex flex-wrap justify-center gap-1.5">
+          <button role="tab" id="tab-revuelto" aria-selected="true" aria-controls="modelPanel" data-model="revuelto" class="tab-btn font-display uppercase tracking-widest text-sm sm:text-base px-5 sm:px-7 py-3 rounded-xl border border-transparent">Revuelto</button>
+          <button role="tab" id="tab-temerario" aria-selected="false" aria-controls="modelPanel" data-model="temerario" tabindex="-1" class="tab-btn font-display uppercase tracking-widest text-sm sm:text-base px-5 sm:px-7 py-3 rounded-xl border border-transparent">Temerario</button>
+          <button role="tab" id="tab-sto" aria-selected="false" aria-controls="modelPanel" data-model="sto" tabindex="-1" class="tab-btn font-display uppercase tracking-widest text-sm sm:text-base px-5 sm:px-7 py-3 rounded-xl border border-transparent">Huracán STO</button>
+        </div>
+      </div>
+
+      <div id="modelPanel" role="tabpanel" aria-labelledby="tab-revuelto" class="reveal mt-12 glass glass-gold rounded-3xl overflow-hidden">
+        <div class="grid lg:grid-cols-5">
+          <!-- Left: identity -->
+          <div class="swap lg:col-span-2 relative p-8 sm:p-10 border-b lg:border-b-0 lg:border-r border-white/10 overflow-hidden" data-swap>
+            <span id="mGhost" class="font-display absolute -right-4 -top-6 text-[8rem] sm:text-[10rem] leading-none text-white/[.04] select-none pointer-events-none">01</span>
+            <p id="mTag" class="text-gold text-xs uppercase tracking-[.35em] mb-3">Hybrid V12 · Flagship</p>
+            <h3 id="mName" class="font-display text-5xl sm:text-6xl uppercase text-white leading-none">Revuelto</h3>
+            <p id="mDesc" class="mt-6 text-zinc-400 leading-relaxed font-light"></p>
+            <div class="mt-8 flex flex-wrap gap-2" id="mChips"></div>
+          </div>
+
+          <!-- Right: specs -->
+          <div class="swap lg:col-span-3 p-8 sm:p-10" data-swap>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+              <div>
+                <p class="text-[11px] uppercase tracking-widest text-zinc-500 flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5 text-gold"></i> Power</p>
+                <p class="font-display text-3xl sm:text-4xl text-white mt-1"><span id="sPower">0</span><span class="text-gold text-lg ml-1">hp</span></p>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-widest text-zinc-500 flex items-center gap-1.5"><i data-lucide="timer" class="w-3.5 h-3.5 text-gold"></i> 0–100</p>
+                <p class="font-display text-3xl sm:text-4xl text-white mt-1"><span id="sAccel">0</span><span class="text-gold text-lg ml-1">s</span></p>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-widest text-zinc-500 flex items-center gap-1.5"><i data-lucide="gauge" class="w-3.5 h-3.5 text-gold"></i> Top Speed</p>
+                <p class="font-display text-3xl sm:text-4xl text-white mt-1"><span id="sSpeed">0</span><span class="text-gold text-lg ml-1">km/h</span></p>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-widest text-zinc-500 flex items-center gap-1.5"><i data-lucide="rotate-cw" class="w-3.5 h-3.5 text-gold"></i> Redline</p>
+                <p class="font-display text-3xl sm:text-4xl text-white mt-1"><span id="sRpm">0</span><span class="text-gold text-lg ml-1">rpm</span></p>
+              </div>
+            </div>
+
+            <div class="mt-8 space-y-4">
+              <div>
+                <div class="flex justify-between text-xs text-zinc-400 mb-1.5"><span>Power</span><span id="bPowerLbl"></span></div>
+                <div class="bar"><i id="bPower"></i></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-zinc-400 mb-1.5"><span>Acceleration</span><span id="bAccelLbl"></span></div>
+                <div class="bar"><i id="bAccel"></i></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-zinc-400 mb-1.5"><span>Top Speed</span><span id="bSpeedLbl"></span></div>
+                <div class="bar"><i id="bSpeed"></i></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-zinc-400 mb-1.5"><span>Track Focus</span><span id="bTrackLbl"></span></div>
+                <div class="bar"><i id="bTrack"></i></div>
+              </div>
+            </div>
+
+            <dl class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+              <div class="rounded-xl bg-white/[.03] border border-white/5 p-4">
+                <dt class="text-[11px] uppercase tracking-widest text-zinc-500">Engine</dt>
+                <dd id="sEngine" class="text-white mt-1"></dd>
+              </div>
+              <div class="rounded-xl bg-white/[.03] border border-white/5 p-4">
+                <dt class="text-[11px] uppercase tracking-widest text-zinc-500">Drivetrain</dt>
+                <dd id="sDrive" class="text-white mt-1"></dd>
+              </div>
+              <div class="rounded-xl bg-white/[.03] border border-white/5 p-4">
+                <dt class="text-[11px] uppercase tracking-widest text-zinc-500">Weight</dt>
+                <dd id="sWeight" class="text-white mt-1"></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BENTO SHOWCASE ============ -->
+  <section id="showcase" class="relative py-24 sm:py-32 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal mb-12 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <p class="text-gold text-xs uppercase tracking-[.4em] mb-3">Engineering Theatre</p>
+          <h2 class="font-display text-4xl sm:text-6xl uppercase text-white">Built Around <span class="gold-text">Emotion</span></h2>
+        </div>
+        <p class="max-w-sm text-zinc-400 font-light">From the howl of a naturally aspirated V12 to a cockpit shaped like a fighter jet — every surface has a purpose.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-6 md:auto-rows-[220px] gap-4 sm:gap-5">
+
+        <!-- Card 1: V12 (large) -->
+        <article class="reveal card art-v12 md:col-span-4 md:row-span-2 min-h-[340px]">
+          <img src="card-1.jpg" alt="Matte black Lamborghini Aventador, rear three-quarter view" loading="lazy" class="media" onerror="this.style.display='none'" />
+          <div class="shade"></div>
+          <div class="absolute top-5 left-5 glass rounded-full px-3 py-1 text-[11px] uppercase tracking-widest text-gold flex items-center gap-1.5"><i data-lucide="cog" class="w-3.5 h-3.5"></i> Powertrain</div>
+          <div class="absolute bottom-0 p-6 sm:p-8">
+            <h3 class="font-display text-3xl sm:text-5xl uppercase text-white">The V12 Heart</h3>
+            <p class="mt-3 max-w-md text-zinc-300 font-light">A 6.5-litre naturally aspirated V12, paired with electric motors — twelve cylinders that still scream to the redline.</p>
+          </div>
+        </article>
+
+        <!-- Card 2: Cockpit (tall) -->
+        <article class="reveal card art-cockpit md:col-span-2 md:row-span-2 min-h-[340px]">
+          <img src="card-2.jpg" alt="Purple Lamborghini Revuelto, front three-quarter view" loading="lazy" class="media" style="object-position: 62% center" onerror="this.style.display='none'" />
+          <div class="shade"></div>
+          <div class="absolute top-5 left-5 glass rounded-full px-3 py-1 text-[11px] uppercase tracking-widest text-gold flex items-center gap-1.5"><i data-lucide="armchair" class="w-3.5 h-3.5"></i> Cockpit</div>
+          <div class="absolute bottom-0 p-6 sm:p-8">
+            <h3 class="font-display text-3xl sm:text-4xl uppercase text-white">Pilot Mode</h3>
+            <p class="mt-3 text-zinc-300 font-light text-sm">Driver-centric digital displays, hexagonal motifs and fighter-jet switchgear.</p>
+          </div>
+        </article>
+
+        <!-- Text cards -->
+        <article class="reveal card md:col-span-2 p-6 flex flex-col justify-between">
+          <i data-lucide="wind" class="w-8 h-8 text-gold"></i>
+          <div>
+            <h3 class="font-display text-2xl uppercase text-white">Active Aero</h3>
+            <p class="mt-2 text-sm text-zinc-400 font-light">Adaptive surfaces that trade drag for downforce in milliseconds.</p>
+          </div>
+        </article>
+
+        <article class="reveal card md:col-span-2 p-6 flex flex-col justify-between">
+          <i data-lucide="battery-charging" class="w-8 h-8 text-amber-glow"></i>
+          <div>
+            <h3 class="font-display text-2xl uppercase text-white">Hybrid Surge</h3>
+            <p class="mt-2 text-sm text-zinc-400 font-light">Instant electric torque fills every gap between shifts.</p>
+          </div>
+        </article>
+
+        <article class="reveal card md:col-span-2 p-6 flex flex-col justify-between bg-gradient-to-br from-gold/20 via-[#141418] to-[#0c0c0f]">
+          <i data-lucide="flag" class="w-8 h-8 text-gold"></i>
+          <div>
+            <h3 class="font-display text-2xl uppercase text-white">Born on Track</h3>
+            <p class="mt-2 text-sm text-zinc-400 font-light">Motorsport DNA distilled into road-legal form.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PERFORMANCE COUNTERS ============ -->
+  <section id="performance" class="relative py-24 sm:py-32 px-6 overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,.10),transparent_65%)]"></div>
+    <div class="relative max-w-6xl mx-auto">
+      <div class="reveal text-center mb-14">
+        <p class="text-gold text-xs uppercase tracking-[.4em] mb-3">By The Numbers</p>
+        <h2 class="font-display text-4xl sm:text-6xl uppercase text-white">Pure <span class="gold-text">Performance</span></h2>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div class="reveal glass glass-gold rounded-3xl p-6 sm:p-8 text-center">
+          <i data-lucide="zap" class="w-6 h-6 text-gold mx-auto mb-4"></i>
+          <p class="font-display text-4xl sm:text-6xl text-white"><span data-count="1015" data-decimals="0">0</span></p>
+          <p class="mt-2 text-xs uppercase tracking-[.25em] text-zinc-400">Peak Horsepower</p>
+        </div>
+        <div class="reveal glass glass-gold rounded-3xl p-6 sm:p-8 text-center">
+          <i data-lucide="gauge" class="w-6 h-6 text-gold mx-auto mb-4"></i>
+          <p class="font-display text-4xl sm:text-6xl text-white"><span data-count="350" data-decimals="0">0</span><span class="text-gold text-2xl">+</span></p>
+          <p class="mt-2 text-xs uppercase tracking-[.25em] text-zinc-400">Top Speed km/h</p>
+        </div>
+        <div class="reveal glass glass-gold rounded-3xl p-6 sm:p-8 text-center">
+          <i data-lucide="timer" class="w-6 h-6 text-gold mx-auto mb-4"></i>
+          <p class="font-display text-4xl sm:text-6xl text-white"><span data-count="2.5" data-decimals="1">0</span><span class="text-gold text-2xl">s</span></p>
+          <p class="mt-2 text-xs uppercase tracking-[.25em] text-zinc-400">0–100 km/h</p>
+        </div>
+        <div class="reveal glass glass-gold rounded-3xl p-6 sm:p-8 text-center">
+          <i data-lucide="rotate-cw" class="w-6 h-6 text-gold mx-auto mb-4"></i>
+          <p class="font-display text-4xl sm:text-6xl text-white"><span data-count="10000" data-decimals="0">0</span></p>
+          <p class="mt-2 text-xs uppercase tracking-[.25em] text-zinc-400">Max RPM</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="relative border-t border-white/10 px-6 py-14 bg-black/40">
+    <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-10 items-start">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="grid place-items-center w-8 h-8 rounded-lg bg-gradient-to-br from-gold-light to-gold text-ink"><i data-lucide="zap" class="w-4 h-4"></i></span>
+          <span class="font-display text-lg tracking-[.18em] text-white">AUTOMOBILI <span class="text-gold">CONCEPT</span></span>
+        </div>
+        <p class="mt-4 text-sm text-zinc-500 font-light max-w-xs">A design and front-end portfolio piece celebrating automotive engineering.</p>
+      </div>
+
+      <div class="md:col-span-2 rounded-2xl border border-gold/20 bg-gold/[.04] p-5 sm:p-6">
+        <p class="flex items-center gap-2 text-gold text-xs uppercase tracking-[.3em] mb-2"><i data-lucide="info" class="w-4 h-4"></i> Disclaimer</p>
+        <p class="text-sm text-zinc-400 leading-relaxed font-light">
+          This website is an independent, non-commercial portfolio project created for demonstration purposes only. It is <strong class="text-zinc-200 font-medium">not affiliated with, endorsed by, or sponsored by</strong> Automobili Lamborghini S.p.A. or the Volkswagen Group. All vehicle names, trademarks, and specifications are the property of their respective owners and are referenced here for illustrative, fan-made purposes. Figures are approximate and should not be relied upon for any purchase decision.
+        </p>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row justify-between gap-2 text-xs text-zinc-600">
+      <span>© <span id="year"></span> Concept Showcase · Portfolio Project</span>
+      <span>Built with Tailwind CSS &amp; Lucide Icons</span>
+    </div>
+  </footer>
+
+  <script>
+    /* ---------- Icons ---------- */
+    lucide.createIcons();
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ---------- Mobile menu ---------- */
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      mobileMenu.classList.add('hidden');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }));
+
+    /* ---------- Model data ---------- */
+    const MODELS = {
+      revuelto: {
+        ghost: '01', tag: 'Hybrid V12 · Flagship', name: 'Revuelto',
+        desc: 'The first plug-in hybrid Lamborghini super sports car. A naturally aspirated V12 meets three electric motors for a combined output that rewrites the flagship formula.',
+        chips: ['Plug-in Hybrid', 'V12', 'AWD', 'Carbon Monocoque'],
+        power: 1015, accel: 2.5, speed: 350, rpm: 9500,
+        bars: { power: 100, accel: 96, speed: 100, track: 70 },
+        engine: '6.5L V12 + 3 e-motors', drive: 'AWD · 8-speed DCT', weight: '≈ 1,772 kg'
+      },
+      temerario: {
+        ghost: '02', tag: 'Hybrid V8 · High Revving', name: 'Temerario',
+        desc: 'A 4.0-litre twin-turbo V8 that revs to 10,000 rpm, assisted by three electric motors. Sharper, lighter on its feet, and unapologetically wild.',
+        chips: ['Plug-in Hybrid', 'Twin-Turbo V8', 'AWD', '10,000 rpm'],
+        power: 907, accel: 2.7, speed: 343, rpm: 10000,
+        bars: { power: 89, accel: 92, speed: 98, track: 82 },
+        engine: '4.0L Twin-Turbo V8 + 3 e-motors', drive: 'AWD · 8-speed DCT', weight: '≈ 1,690 kg'
+      },
+      sto: {
+        ghost: '03', tag: 'Track-Bred V10 · Super Trofeo Omologata', name: 'Huracán STO',
+        desc: 'A road-legal racing car. Naturally aspirated V10, rear-wheel drive, a fixed wing and a carbon-fibre body that sheds weight and adds downforce.',
+        chips: ['Naturally Aspirated', 'V10', 'RWD', 'Track Focused'],
+        power: 631, accel: 3.0, speed: 310, rpm: 8500,
+        bars: { power: 62, accel: 85, speed: 88, track: 100 },
+        engine: '5.2L V10 NA', drive: 'RWD · 7-speed DCT', weight: '≈ 1,339 kg (dry)'
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+    const tabs = [...document.querySelectorAll('.tab-btn')];
+    const panel = $('modelPanel');
+    const swaps = [...panel.querySelectorAll('[data-swap]')];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let activeKey = 'revuelto';
+    let tweenId = 0;
+
+    const fmt = (v, d) => d ? v.toFixed(d) : Math.round(v).toLocaleString('en-US');
+
+    function tween(el, from, to, decimals, ms = 900) {
+      const id = ++tweenId; // not strictly needed per element but keeps it simple
+      if (reduceMotion) { el.textContent = fmt(to, decimals); return; }
+      const start = performance.now();
+      const step = now => {
+        const t = Math.min(1, (now - start) / ms);
+        const e = 1 - Math.pow(1 - t, 3);
+        el.textContent = fmt(from + (to - from) * e, decimals);
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function parseNum(el) { return parseFloat((el.textContent || '0').replace(/,/g, '')) || 0; }
+
+    function fill(key, animateNumbers = true) {
+      const m = MODELS[key];
+      $('mGhost').textContent = m.ghost;
+      $('mTag').textContent = m.tag;
+      $('mName').textContent = m.name;
+      $('mDesc').textContent = m.desc;
+      $('mChips').innerHTML = m.chips.map(c =>
+        `<span class="text-xs px-3 py-1.5 rounded-full border border-gold/30 text-gold/90 bg-gold/[.06]">${c}</span>`).join('');
+      $('sEngine').textContent = m.engine;
+      $('sDrive').textContent = m.drive;
+      $('sWeight').textContent = m.weight;
+
+      [['sPower', m.power, 0], ['sAccel', m.accel, 1], ['sSpeed', m.speed, 0], ['sRpm', m.rpm, 0]].forEach(([id, val, d]) => {
+        const el = $(id);
+        animateNumbers ? tween(el, parseNum(el), val, d) : (el.textContent = fmt(val, d));
+      });
+
+      const b = m.bars;
+      [['Power', b.power], ['Accel', b.accel], ['Speed', b.speed], ['Track', b.track]].forEach(([k, v]) => {
+        $('b' + k).style.width = v + '%';
+        $('b' + k + 'Lbl').textContent = v + '%';
+      });
+    }
+
+    function selectModel(key, focus = false) {
+      if (key === activeKey) return;
+      activeKey = key;
+      tabs.forEach(t => {
+        const on = t.dataset.model === key;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on) { panel.setAttribute('aria-labelledby', t.id); if (focus) t.focus(); }
+      });
+      swaps.forEach(s => s.classList.add('out'));
+      setTimeout(() => {
+        fill(key);
+        swaps.forEach(s => s.classList.remove('out'));
+      }, reduceMotion ? 0 : 240);
+    }
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => selectModel(t.dataset.model));
+      t.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+          selectModel(next.dataset.model, true);
+        }
+      });
+    });
+
+    // Initial fill: numbers/bars animate in when the panel scrolls into view
+    fill(activeKey, false);
+    $('sPower').textContent = '0'; $('sAccel').textContent = '0.0'; $('sSpeed').textContent = '0'; $('sRpm').textContent = '0';
+    ['Power', 'Accel', 'Speed', 'Track'].forEach(k => $('b' + k).style.width = '0');
+    let panelShown = false;
+    new IntersectionObserver((entries, obs) => {
+      entries.forEach(en => {
+        if (en.isIntersecting && !panelShown) { panelShown = true; fill(activeKey, true); obs.disconnect(); }
+      });
+    }, { threshold: 0.3 }).observe(panel);
+
+    /* ---------- Scroll reveal ---------- */
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+      el.style.transitionDelay = (i % 4) * 80 + 'ms';
+      revealObs.observe(el);
+    });
+
+    /* ---------- Performance counters ---------- */
+    const counters = document.querySelectorAll('[data-count]');
+    const countObs = new IntersectionObserver((entries, obs) => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const el = en.target;
+        const target = parseFloat(el.dataset.count);
+        const dec = parseInt(el.dataset.decimals || '0', 10);
+        tween(el, 0, target, dec, 2200);
+        obs.unobserve(el);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(c => countObs.observe(c));
+
+    /* ---------- Navbar elevation on scroll ---------- */
+    const nav = document.querySelector('#nav nav');
+    const onScroll = () => nav.style.boxShadow = window.scrollY > 20 ? '0 12px 40px -12px rgba(0,0,0,.8)' : 'none';
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+  </script>
+</body>
+</html>
